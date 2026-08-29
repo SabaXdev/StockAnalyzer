@@ -1,0 +1,33 @@
+# Blueprint for Render free-tier backend deployment.
+# Connect this repo in Render: New > Blueprint > apply this file.
+# Set secret env vars in the Render dashboard after the first deploy.
+
+services:
+  - type: web
+    name: stock-intelligence-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    dockerCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: X_BEARER_TOKEN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+      - key: WORKER_ENABLED
+        value: "false"
+      - key: MOCK_X_API
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
